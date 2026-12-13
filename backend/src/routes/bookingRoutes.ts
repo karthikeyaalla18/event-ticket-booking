@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { parseId } from './params.js';
 import type { createBookingService } from '../services/bookingService.js';
 import { requireAdmin, requireAuth } from '../middleware/auth.js';
 
@@ -10,11 +11,11 @@ export function eventBookingRoutes(service: BookingService): Router {
   router.use(requireAuth);
 
   router.post('/:id/book', (req, res) => {
-    res.status(201).json(service.book(req.user!.id, Number(req.params.id), req.body?.tickets));
+    res.status(201).json(service.book(req.user!.id, parseId(req.params.id), req.body?.tickets));
   });
 
   router.post('/:id/add-seats', requireAdmin, (req, res) => {
-    res.json(service.addSeats(Number(req.params.id), req.body?.seats));
+    res.json(service.addSeats(parseId(req.params.id), req.body?.seats));
   });
 
   return router;
@@ -30,7 +31,7 @@ export function bookingRoutes(service: BookingService): Router {
   });
 
   router.post('/:id/cancel', (req, res) => {
-    res.json(service.cancel(req.user!.id, Number(req.params.id)));
+    res.json(service.cancel(req.user!.id, parseId(req.params.id)));
   });
 
   return router;
