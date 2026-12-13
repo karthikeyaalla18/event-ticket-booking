@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap');
+
+@theme {
+  --font-display: 'Fraunces', serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --color-paper: #f6f1e7;
+  --color-ink: #1d1a16;
+  --color-stamp: #d9481c;
+  --color-muted: #6f675c;
+  --color-line: #d8cfbf;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
+
+/* Little half-circle cut-outs so cards look like ticket stubs. */
+.ticket {
+  position: relative;
+}
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 9999px;
+  background: var(--color-paper);
+}
+.ticket::before { left: -9px; }
+.ticket::after { right: -9px; }
