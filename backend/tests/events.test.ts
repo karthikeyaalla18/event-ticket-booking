@@ -152,3 +152,12 @@ describe('events API', () => {
     });
   });
 });
+
+describe('ids in the URL', () => {
+  it('returns 400 when the id is not a number', async () => {
+    const ctx = setup();
+    const admin = await ctx.tokenFor('admin@example.com', 'admin');
+    const res = await request(ctx.app).put('/api/events/abc').set('Authorization', `Bearer ${admin}`).send({ name: 'x' });
+    expect(res.status).toBe(400);
+  });
+});
