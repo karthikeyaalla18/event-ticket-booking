@@ -7,8 +7,13 @@ export function authRoutes(db: Database): Router {
   const auth = createAuthService(db);
 
   router.post('/register', (req, res) => {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body ?? {};
     res.status(201).json(auth.register(name, email, password));
+  });
+
+  router.post('/login', (req, res) => {
+    const { email, password } = req.body ?? {};
+    res.json(auth.login(email, password));
   });
 
   return router;

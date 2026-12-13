@@ -1,6 +1,7 @@
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import type { Database } from './db/database.js';
+import { AppError } from './errors.js';
 import { authRoutes } from './routes/authRoutes.js';
 
 // Builds the Express app around a given database, so tests can pass their own.
@@ -9,5 +10,12 @@ export function createApp(db: Database) {
   app.use(cors());
   app.use(express.json());
   app.use('/api/auth', authRoutes(db));
+
+  // Express 5 forwards thrown errors here, so services can just throw AppError.
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof AppError) return res.status(err.status).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  });
   return app;
 }
