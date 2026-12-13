@@ -5,6 +5,7 @@ export type Database = DatabaseSync;
 // Opens (or creates) the SQLite database and makes sure the tables exist.
 export function createDatabase(path: string): Database {
   const db = new DatabaseSync(path);
+  db.exec('PRAGMA foreign_keys = ON;');
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,6 +25,29 @@ export function createDatabase(path: string): Database {
       price REAL NOT NULL,
       seats_available INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS bookings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+      tickets INTEGER NOT NULL,
+      total_price REAL NOT NULL,
+      booked_at TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'confirmed'
+    );
   `);
   return db;
+}
+
+// Runs fn inside a transaction: either every change is saved or none is.
+export function inTransaction<T>(db: Database, fn: () => T): T {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = fn();
+    db.exec('COMMIT');
+    return result;
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
 }
